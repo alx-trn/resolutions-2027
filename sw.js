@@ -1,5 +1,5 @@
 // Modèle du service worker : la version et la liste des fichiers sont remplies à la construction.
-const PREFIX = 'resolutions-2027-', CACHE = PREFIX + '989abf0d198e', FILES = ["./apple-touch-icon.png","./assets/cloud-DC5qyu1F.js","./assets/drag-measure-B3Cf0e1C.js","./assets/figtree-latin-ext-wght-normal-BIPWKNyR.woff2","./assets/figtree-latin-wght-normal-BotCrtXF.woff2","./assets/index-DsI01Pe0.css","./assets/index-HjFlZphZ.js","./assets/layout-fetched-DyF4EtiA.js","./assets/measure-DXMr5A2l.js","./icone-192.png","./icone-512.png","./icone-pleine-512.png","./","./manifest.webmanifest"]
+const PREFIX = 'resolutions-2027-', CACHE = PREFIX + 'f9227f8d6ca8', FILES = ["./apple-touch-icon.png","./assets/cloud-BI9gK6wl.js","./assets/drag-measure-CXv-4XGC.js","./assets/figtree-latin-ext-wght-normal-BIPWKNyR.woff2","./assets/figtree-latin-wght-normal-BotCrtXF.woff2","./assets/index-BPldqRjx.js","./assets/index-DsI01Pe0.css","./assets/layout-fetched-M3OvApe3.js","./assets/measure-qK1m-4NQ.js","./icone-192.png","./icone-512.png","./icone-pleine-512.png","./","./manifest.webmanifest"]
 
 // Tout est gardé d'un bloc : si un fichier manque, l'ancienne version reste en place.
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))))
