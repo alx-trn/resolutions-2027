@@ -1,33 +1,59 @@
 import { useSyncExternalStore } from 'react'
 import { keyOf } from './dates.ts'
 import { withMark, type Data, type Mark, type Resolution } from './logic.ts'
+import { applyOps, joinOps, type Op } from './merge.ts'
 
-// Toute modification passe par ici, élément par élément : c'est le point de branchement de la synchronisation.
-const KEY = 'resolutions-2027:donnees'
+// Les données vivent d'abord sur l'appareil. Une fois l'appareil relié à un compte, chaque geste
+// part aussi vers le nuage, ou attend dans la file si la connexion n'est pas encore prête.
+const KEY = 'resolutions-2027:donnees', LINK = 'resolutions-2027:compte', QUEUE = 'resolutions-2027:file'
 const EMPTY: Data = { resolutions: {}, days: {} }
 
-function read(raw: string | null): Data {
-  try { return { ...EMPTY, ...JSON.parse(raw ?? '{}') } } catch { return EMPTY }
-}
-let data = (() => { try { return read(localStorage.getItem(KEY)) } catch { return EMPTY } })()
+const get = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
+const put = (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch { /* stockage indisponible */ } }
+const read = (raw: string | null): Data => { try { return { ...EMPTY, ...JSON.parse(raw ?? '{}') } } catch { return EMPTY } }
+
+let data = read(get(KEY))
+let send: ((ops: Op[]) => void) | null = null
 const listeners = new Set<() => void>()
-const set = (next: Data) => {
-  data = next
-  try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* stockage indisponible */ }
-  listeners.forEach(f => f())
-}
-addEventListener('storage', e => { if (e.key === KEY) { data = read(e.newValue); listeners.forEach(f => f()) } })
+const show = (next: Data) => { data = next; listeners.forEach(f => f()) }
+const set = (next: Data) => { put(KEY, JSON.stringify(next)); show(next) }
+addEventListener('storage', e => { if (e.key === KEY) show(read(e.newValue)) })
 
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 export const useData = () => useSyncExternalStore(subscribe, () => data)
 
-export const saveResolution = (r: Resolution) => set({ ...data, resolutions: { ...data.resolutions, [r.id]: r } })
-export const removeResolution = (id: string) => {
-  const { [id]: _, ...resolutions } = data.resolutions
-  set({ ...data, resolutions })
+function commit(op: Op) {
+  set(applyOps(data, [op]))
+  if (!get(LINK)) return
+  if (send) send([op])
+  else put(QUEUE, JSON.stringify([...queued(), op]))
 }
+const queued = (): Op[] => { try { return JSON.parse(get(QUEUE) ?? '[]') } catch { return [] } }
+
+export const saveResolution = (value: Resolution) => commit({ type: 'resolution', value })
+export const removeResolution = (id: string) => commit({ type: 'suppression', id })
 export const setMark = (date: Date, id: string, value: Mark | undefined) => {
   const log = withMark(data, date, id, value)
-  set({ ...data, days: { ...data.days, [keyOf(date)]: log } })
+  commit({ type: 'jour', key: keyOf(date), id, mark: value ?? null, plein: log.plein })
   return log
 }
+
+/* Côté synchronisation */
+export const linkedTo = () => get(LINK)
+/** Relie l'appareil au compte. `remote` n'est utile qu'au premier branchement. */
+export function attach(uid: string, sender: (ops: Op[]) => void, remote?: Data) {
+  if (remote) {
+    // Les données d'un autre compte ne sont jamais versées dans celui-ci.
+    const ops = get(LINK) ? [] : joinOps(data, remote)
+    set(applyOps(remote, ops)); put(QUEUE, null); put(LINK, uid)
+    if (ops.length) sender(ops)
+  } else {
+    const waiting = queued()
+    if (waiting.length) sender(waiting)
+    put(QUEUE, null)
+  }
+  send = sender
+}
+export const detach = () => { send = null }
+export const receive = (next: Data) => set(next)
+export const forget = () => { send = null; put(LINK, null); put(QUEUE, null); set(EMPTY) }
