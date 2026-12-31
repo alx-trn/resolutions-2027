@@ -1,0 +1,91 @@
+import { CalendarHeart, House, Palette, Plus, Sprout, Target } from 'lucide-react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { Garden, Resolutions, Review, Today } from './pages/pages'
+import { Backdrop } from './scene/Scene'
+import { useCalm, useNow, useSettings } from './theme'
+import { Appearance } from './ui/Appearance'
+
+const TABS = [
+  { id: 'aujourdhui', name: 'Aujourd’hui', Icon: House, Page: Today },
+  { id: 'resolutions', name: 'Résolutions', Icon: Target, Page: Resolutions },
+  { id: 'jardin', name: 'Jardin', Icon: Sprout, Page: Garden },
+  { id: 'bilan', name: 'Bilan', Icon: CalendarHeart, Page: Review },
+] as const
+type Tab = (typeof TABS)[number]['id']
+const fromHash = (): Tab => TABS.find(t => t.id === location.hash.slice(1))?.id ?? 'aujourdhui'
+const index = (t: Tab) => TABS.findIndex(x => x.id === t)
+
+// La page arrive du côté vers lequel on se déplace.
+const slide = {
+  enter: (dir: number) => ({ x: dir * 48, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit: (dir: number) => ({ x: dir * -48, opacity: 0 }),
+}
+
+export function App() {
+  const now = useNow(), calm = useCalm()
+  const { settings, look, update } = useSettings(now)
+  const [[tab, dir], setNav] = useState<[Tab, number]>(() => [fromHash(), 0])
+  const [sheet, setSheet] = useState(false), [menu, setMenu] = useState(false)
+  const fab = useRef<HTMLDivElement>(null)
+  const still = calm || !settings.effects
+
+  useEffect(() => {
+    const f = () => setNav(([old]) => { const t = fromHash(); return t === old ? [old, 0] : [t, Math.sign(index(t) - index(old))] })
+    addEventListener('hashchange', f)
+    return () => removeEventListener('hashchange', f)
+  }, [])
+  useEffect(() => { scrollTo({ top: 0 }) }, [tab])
+  useEffect(() => {
+    if (!menu) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); fab.current?.querySelector<HTMLElement>('.plus')?.focus() } }
+    const out = (e: PointerEvent) => { if (!fab.current?.contains(e.target as Node)) setMenu(false) }
+    addEventListener('keydown', key); addEventListener('pointerdown', out)
+    return () => { removeEventListener('keydown', key); removeEventListener('pointerdown', out) }
+  }, [menu])
+
+  const go = (t: Tab) => { setMenu(false); location.hash = t }
+  const openLook = () => { setMenu(false); setSheet(true) }
+  const { Page } = TABS[index(tab)]
+  const actions = [{ name: 'Nouvelle résolution', Icon: Target, run: () => go('resolutions') }, { name: 'Changer d’ambiance', Icon: Palette, run: openLook }]
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Backdrop look={look} still={still} />
+      <div className="app">
+        <nav aria-label="Navigation principale">
+          <div className="brand"><Sprout /><span>Résolutions</span></div>
+          <div className="tabs">
+            {TABS.map(({ id, name, Icon }) => (
+              <a key={id} href={`#${id}`} className={id === tab ? 'on' : ''} aria-current={id === tab ? 'page' : undefined}>
+                {id === tab && <motion.i layoutId="onglet" transition={{ type: 'spring', duration: .45, bounce: .18 }} />}
+                <Icon /><span>{name}</span>
+              </a>))}
+          </div>
+          <div className="fab" ref={fab}>
+            <AnimatePresence>
+              {menu && <motion.ul id="actions" initial="off" animate="on" exit="off" transition={{ staggerChildren: .04 }}>
+                {actions.map(({ name, Icon, run }) => (
+                  <motion.li key={name} variants={{ off: { opacity: 0, y: 14, scale: .94 }, on: { opacity: 1, y: 0, scale: 1 } }} transition={{ type: 'spring', duration: .35, bounce: .15 }}>
+                    <button onClick={run}><Icon />{name}</button>
+                  </motion.li>))}
+              </motion.ul>}
+            </AnimatePresence>
+            <button className="plus" aria-expanded={menu} aria-controls="actions" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenu(!menu)}>
+              <motion.i animate={{ rotate: menu ? 135 : 0 }} transition={{ type: 'spring', duration: .4, bounce: .2 }}><Plus /></motion.i>
+            </button>
+          </div>
+        </nav>
+        <main>
+          <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+            <motion.div key={tab} className="page" custom={dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ type: 'spring', duration: .4, bounce: 0 }}>
+              <Page now={now} look={look} still={still} go={go} openLook={openLook} />
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+      <Appearance open={sheet} onClose={() => setSheet(false)} settings={settings} update={update} now={now} />
+    </MotionConfig>
+  )
+}
