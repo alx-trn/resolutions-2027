@@ -9,6 +9,7 @@ import { Sprout, speciesOf } from '../scene/Sprout'
 import { useData } from '../store'
 import { cap, plural, streakText } from '../text'
 import { Card } from '../ui/Card'
+import { Magnet } from '../ui/Magnet'
 import { Sheet } from '../ui/Sheet'
 import type { PageProps } from './types'
 
@@ -26,7 +27,7 @@ export function Garden({ now, look, still, showCatalogue }: PageProps) {
         <div className="sky" aria-hidden="true">{[...REWARDS].reverse().filter(x => x.level <= level.level).map(x => <svg key={x.id} className={`reward ${x.id}`} viewBox={x.box}>{x.art}</svg>)}</div>
         <div className="hero-text"><h1>Mon jardin</h1>
           <p>{!mine.length ? 'Chaque résolution y fait pousser sa plante.' : dry ? `${plural(dry, 'plante')} ${dry > 1 ? 'ont' : 'a'} un peu soif. Un seul geste suffit.` : 'Chaque action fait grandir sa plante. Touche-les pour les voir de près.'}</p>
-          {!mine.length && <button className="btn" onClick={showCatalogue}>Planter ma première graine</button>}</div>
+          {!mine.length && <Magnet><button className="btn" onClick={showCatalogue}>Planter ma première graine</button></Magnet>}</div>
         <ul className="plot">{plants.map(({ r, p }, i) => (
           <motion.li key={r.id} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', duration: .5, bounce: 0, delay: Math.min(i * .04, .3) }}>
             <button onClick={() => { setPicked(r.id); setOpen(true) }} aria-label={`${r.name} : ${speciesOf(r.domain)}, ${p.name}${p.thirsty ? ', a soif' : ''}`}>

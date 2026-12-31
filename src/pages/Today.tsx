@@ -1,17 +1,19 @@
-import { ArrowRight, Check, ChevronDown, Cloud, Droplet, Ticket } from 'lucide-react'
+import { ArrowRight, Check, Droplet, Ticket } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { YEAR, daysBetween, greeting, keyOf, nextSeason, seasonOf, weekOf, yearProgress } from '../dates'
 import { DROPS, doneInWeek, dropsOf, jokersLeft, levelOf, mark, planOf, progressOf, streakOf, type Data, type Resolution } from '../logic'
 import { Scene } from '../scene/Scene'
 import { setMark, useData } from '../store'
-import { CAN_SYNC, useSync } from '../sync'
 import { cap, fmt, plural, streakText } from '../text'
 import { SEASON_NAMES } from '../theme'
 import { Badge } from '../ui/Badge'
 import { Diary } from '../ui/Diary'
 import { Card } from '../ui/Card'
 import { Counter } from '../ui/Counter'
+import { Magnet } from '../ui/Magnet'
+import { Morph } from '../ui/Morph'
+import { Slide } from '../ui/Slide'
 import { useToast } from '../ui/Toast'
 import type { PageProps } from './types'
 
@@ -66,7 +68,7 @@ function Action({ r, data, date, now, onFull }: { r: Resolution; data: Data; dat
         <button className="action-main" aria-expanded={open} onClick={() => setOpen(!open)}>
           <Badge icon={r.icon} domain={r.domain} />
           <span><strong>{r.name}</strong>{status && <small>{status}</small>}</span>
-          <motion.i animate={{ rotate: open ? 180 : 0 }} transition={SOFT}><ChevronDown /></motion.i>
+          <i><Morph shape={open ? 'haut' : 'bas'} /></i>
         </button>
       </div>
       <AnimatePresence initial={false}>
@@ -89,8 +91,8 @@ const SEASON_HINT = {
   automne: 'La saison de la reprise : c’est le bon moment pour ajuster tes objectifs avant la fin de l’année.',
 }
 
-export function Today({ now, look, still, showCatalogue, openLook, openAccount }: PageProps) {
-  const data = useData(), sync = useSync()
+export function Today({ now, look, still, showCatalogue, openLook }: PageProps) {
+  const data = useData()
   const [picked, setPicked] = useState<string | null>(null), [more, setMore] = useState(false), [burst, setBurst] = useState(0)
   const week = weekOf(now), date = week.find(d => keyOf(d) === picked && daysBetween(d, now) >= 0) ?? now
   const isToday = daysBetween(date, now) === 0
@@ -111,18 +113,18 @@ export function Today({ now, look, still, showCatalogue, openLook, openAccount }
           <p>{greeting(now)}, on est {fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(now)}</p>
           <h1>{title}</h1>
           {started ? <p>{y.phase === 'avant' ? 'Tu peux déjà t’échauffer aujourd’hui.' : y.phase === 'pendant' ? `Encore ${plural(y.left, 'jour')} pour avancer.` : 'Relis ton année dans le bilan.'}</p>
-            : <button className="btn" onClick={showCatalogue}>Choisir mes résolutions<ArrowRight /></button>}
+            : <Magnet><button className="btn" onClick={showCatalogue}>Choisir mes résolutions<ArrowRight /></button></Magnet>}
         </div>
       </section>
       <div className={`grid${started ? ' started' : ''}`}>
-        {started && <Card className="actions">
+        {started && <Card className="actions"><Slide id={keyOf(date)} index={+keyOf(date).replaceAll('-', '')}>
           <h2>{isToday ? 'À faire aujourd’hui' : cap(fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(date))}</h2>
           <LayoutGroup>
             {planned.length > 0 && <ul>{sort(planned).map(row)}</ul>}
             {free.length > 0 && <><h3>Quand tu veux cette semaine</h3><ul>{sort(free).map(row)}</ul></>}
           </LayoutGroup>
           {!planned.length && !free.length && <p className="none">{isToday ? 'Rien de prévu aujourd’hui. Le repos compte aussi.' : 'Aucune résolution prévue ce jour-là.'}</p>}
-        </Card>}
+        </Slide></Card>}
         {started && <Card className="year">
           <Ring ratio={p.ratio}><strong><Counter value={p.done} /></strong><span>{p.total ? `sur ${p.total}` : 'fait'}</span></Ring>
           <div><h2>{p.full ? 'Journée complète' : isToday ? 'Ta journée' : 'Cette journée'}</h2><p>{mood}</p></div>
@@ -150,7 +152,7 @@ export function Today({ now, look, still, showCatalogue, openLook, openAccount }
         <Card className="season">
           <button className="expand" aria-expanded={more} onClick={() => setMore(!more)}>
             <span><h2>{SEASON_NAMES[season]}</h2><p>{SEASON_NAMES[next.season]} dans {plural(next.days, 'jour')}</p></span>
-            <motion.i animate={{ rotate: more ? 180 : 0 }} transition={SOFT}><ChevronDown /></motion.i>
+            <i><Morph shape={more ? 'haut' : 'bas'} /></i>
           </button>
           <AnimatePresence initial={false}>
             {more && <motion.div className="fold" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={SOFT}>
@@ -158,7 +160,6 @@ export function Today({ now, look, still, showCatalogue, openLook, openAccount }
             </motion.div>}
           </AnimatePresence>
         </Card>
-        {CAN_SYNC && sync.status === 'deconnecte' && <Card className="season"><button className="expand" onClick={openAccount}><span className="drop"><Cloud /></span><span><h2>Tes autres appareils</h2><p>Synchroniser avec un compte</p></span><i><ArrowRight /></i></button></Card>}
       </div>
     </>
   )
