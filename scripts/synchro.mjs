@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 const [url, out] = process.argv.slice(2)
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? '/usr/bin/google-chrome' })
 const errors = []
-const device = async (w, h) => {
-  const c = await b.newContext({ viewport: { width: w, height: h } }), p = await c.newPage()
+const device = async (w, h, sw = 'block') => {
+  const c = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: sw }), p = await c.newPage()
   p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(String(e)))
   await p.goto(url)
   const add = async n => { await p.click('.plus'); await p.click('text=Nouvelle résolution'); await p.waitForTimeout(450); await p.click(`.idea:has-text("${n}")`); await p.click('text=Ajouter à mes résolutions'); await p.waitForTimeout(450) }
@@ -42,6 +42,10 @@ try {
   await B.sign('creation', 'b' + mail); await B.synced(); await B.close(); assert.equal(await B.count(), 0); console.log('comptes séparés : ok')
   await B.account(); await B.p.click('text=Me déconnecter'); await B.p.waitForLoadState(); await B.p.waitForTimeout(1500)
   await B.sign('connexion', mail); await B.synced(); await B.close(); await B.is('Lire 20 pages', true); console.log('reconnexion : ok')
+  // Un appareil relié, relancé sans réseau, garde ses gestes et les envoie au retour.
+  const C = await device(820, 1100, 'allow'); await C.sign('connexion', mail); await C.synced(); await C.close(); await C.p.evaluate(() => navigator.serviceWorker.ready)
+  await C.c.setOffline(true); await C.p.reload(); await C.is('Lire 20 pages', true); await C.check('Lire 20 pages'); await C.p.waitForTimeout(1500); await C.p.reload(); await C.is('Lire 20 pages', false)
+  await C.c.setOffline(false); await A.p.waitForSelector('.check[aria-label="Lire 20 pages"][aria-checked="false"]', { timeout: 25000 }); console.log('relance sans réseau : ok')
   assert.deepEqual(errors, [])
 } catch (e) { console.log(String(e.stack).slice(0, 900), errors); process.exitCode = 1 }
 await b.close()

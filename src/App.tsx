@@ -1,4 +1,4 @@
-import { CalendarHeart, Cloud, House, Palette, Sprout, Target } from 'lucide-react'
+import { CalendarHeart, Cloud, Download, House, Palette, Sprout, Target } from 'lucide-react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Garden } from './pages/Garden'
@@ -9,9 +9,11 @@ import type { ResolutionsView } from './pages/types'
 import { Backdrop } from './scene/Scene'
 import { useCalm, useNow, useSettings } from './theme'
 import { CAN_SYNC, useSync } from './sync'
-import { Magnet } from './ui/Magnet'
+import { Install, Notices } from './ui/Install'
+import { useMagnets } from './ui/magnet'
 import { Morph } from './ui/Morph'
 import { Account } from './ui/Account'
+import { CAN_INSTALL, useInstall } from './install'
 import { Appearance } from './ui/Appearance'
 import { Toasts } from './ui/Toast'
 
@@ -36,11 +38,13 @@ export function App() {
   const now = useNow(), calm = useCalm()
   const { settings, look, update } = useSettings(now)
   const [[tab, dir], setNav] = useState<[Tab, number]>(() => [fromHash(), 0])
-  const [sheet, setSheet] = useState(false), [menu, setMenu] = useState(false), [account, setAccount] = useState(false)
+  const [sheet, setSheet] = useState(false), [menu, setMenu] = useState(false), [account, setAccount] = useState(false), [setup, setSetup] = useState(false)
+  const { installed } = useInstall()
   const sync = useSync()
   const [view, setView] = useState<ResolutionsView>('miennes')
   const fab = useRef<HTMLDivElement>(null)
   const still = calm || !settings.effects
+  useMagnets(calm)
 
   useEffect(() => {
     const f = () => setNav(([old]) => { const t = fromHash(); return t === old ? [old, 0] : [t, Math.sign(index(t) - index(old))] })
@@ -62,7 +66,8 @@ export function App() {
   const openAccount = () => { setMenu(false); setAccount(true) }
   const { Page } = TABS[index(tab)]
   const actions = [{ name: 'Nouvelle résolution', Icon: Target, run: showCatalogue }, { name: 'Changer d’ambiance', Icon: Palette, run: openLook },
-    ...(CAN_SYNC ? [{ name: sync.email ? 'Mon compte' : 'Synchroniser mes appareils', Icon: Cloud, run: openAccount }] : [])]
+    ...(CAN_SYNC ? [{ name: sync.email ? 'Mon compte' : 'Synchroniser mes appareils', Icon: Cloud, run: openAccount }] : []),
+    ...(CAN_INSTALL && !installed ? [{ name: 'Installer l’app', Icon: Download, run: () => { setMenu(false); setSetup(true) } }] : [])]
 
   return (
     <MotionConfig reducedMotion="user"><Toasts>
@@ -86,9 +91,9 @@ export function App() {
                   </motion.li>))}
               </motion.ul>}
             </AnimatePresence>
-            <Magnet><button className="plus" aria-expanded={menu} aria-controls="actions" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenu(!menu)}>
+            <button className="plus" aria-expanded={menu} aria-controls="actions" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenu(!menu)}>
               <Morph shape={menu ? 'croix' : 'plus'} />
-            </button></Magnet>
+            </button>
           </div>
         </nav>
         <main>
@@ -99,6 +104,7 @@ export function App() {
           </AnimatePresence>
         </main>
       </div>
+      {CAN_INSTALL && <><Install open={setup} onClose={() => setSetup(false)} /><Notices /></>}
       {CAN_SYNC && <Account open={account} onClose={() => setAccount(false)} />}
       <Appearance open={sheet} onClose={() => setSheet(false)} settings={settings} update={update} now={now} />
     </Toasts></MotionConfig>

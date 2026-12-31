@@ -10,7 +10,6 @@ import { plural, rhythm, streakText } from '../text'
 import { Badge } from '../ui/Badge'
 import { Card, follow } from '../ui/Card'
 import { Editor, type Draft } from '../ui/Editor'
-import { Magnet } from '../ui/Magnet'
 import { Morph } from '../ui/Morph'
 import { Segmented } from '../ui/Segmented'
 import { Sheet } from '../ui/Sheet'
@@ -101,7 +100,7 @@ export function Resolutions({ now, look, still, view, setView }: PageProps) {
                 facts={[rhythm(r.freq), streakText(r, streakOf(data, r, now))].filter(Boolean).join(', ')} jokers={jokersLeft(data, r, now)} edit={() => edit(r)} remove={() => remove(r)} />) })}</AnimatePresence>
           </Reorder.Group>
           {manual && <p id="aide-tri" className="sr">Au clavier : Espace pour saisir une résolution, les flèches pour la déplacer, Espace pour la poser.</p>}
-          <Magnet><button className="btn soft add" onClick={() => setView('catalogue')}><Plus />Ajouter une résolution</button></Magnet></>)}
+          <button className="btn soft add" onClick={() => setView('catalogue')}><Plus />Ajouter une résolution</button></>)}
 
       {view === 'catalogue' && <>
         <div className="chips" role="radiogroup" aria-label="Domaine">{[['tous', { name: 'Toutes' }] as const, ...Object.entries(DOMAINS).filter(([id]) => id !== 'perso')].map(([id, d]) => (

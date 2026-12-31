@@ -36,7 +36,13 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export function useSettings(now: Date) {
   const [settings, setSettings] = useState(load)
   const look = lookOf(settings, now)
-  useEffect(() => { document.documentElement.dataset.look = look }, [look])
+  useEffect(() => { 
+    document.documentElement.dataset.look = look
+    // La barre du téléphone ou de la fenêtre prend la couleur du fond.
+    let meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta) }
+    meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+  }, [look])
   const update = useCallback((patch: Partial<Settings>) => {
     const apply = () => setSettings(s => {
       const next = { ...s, ...patch }

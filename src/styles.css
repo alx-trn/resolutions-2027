@@ -191,10 +191,10 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:650;font-size:15px;paddi
 .recap button{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:60px;font-weight:650}.recap button>span:nth-child(2){flex:1;display:grid}.recap i{width:30px;height:30px;border-radius:15px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--soft) 55%,transparent)}.recap i svg{width:18px;stroke-width:3}.recap .fait{background:var(--main);color:var(--on-main);box-shadow:none}
 
 /* Partie 4 : interactions */
-.magnet{display:inline-grid;will-change:transform}.morph{display:block}
-.btn,.plus,.icon,.idea,.expand,.action-main,.fab li button,.toast button,.chips label,.segmented label,.moods span,.check{transition:transform .38s cubic-bezier(.3,1.9,.5,1),background .2s,color .2s}
-.btn:active,.plus:active,.icon:active,.fab li button:active,.toast button:active,.chips label:active{transform:scale(.94);transition-duration:.08s,.2s,.2s}
-.expand:active,.action-main:active,.segmented label:active{transform:scale(.98);transition-duration:.08s,.2s,.2s}
+.morph{display:block}
+.btn,.plus,.icon,.idea,.expand,.action-main,.fab li button,.toast button,.chips label,.segmented label,.moods span,.moods button,.week button,.link,.tabs a,.plot button,.check{transition:translate .4s cubic-bezier(.2,1.5,.4,1),transform .38s cubic-bezier(.3,1.9,.5,1),background .2s,color .2s}
+.btn:active,.plus:active,.icon:active,.fab li button:active,.toast button:active,.chips label:active{transform:scale(.94);transition-duration:.4s,.08s,.2s,.2s}
+.expand:active,.action-main:active,.segmented label:active{transform:scale(.98);transition-duration:.4s,.08s,.2s,.2s}
 .idea{position:relative}.idea>*{position:relative}.idea::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--sun) 30%,transparent),transparent)}
 @media(hover:hover){.idea:not(:disabled):hover::before{opacity:1}}
 .sorting{display:flex;align-items:center;gap:12px;margin-bottom:14px}.sorting .morph{flex:none;color:var(--main)}
@@ -202,7 +202,13 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:650;font-size:15px;paddi
 .grip{flex:none;width:40px;height:52px;margin-left:-14px;display:grid;place-items:center;color:var(--soft);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.grip:active{cursor:grabbing}.grip svg{width:22px}
 .back .card{animation:retour 1.3s ease-out}@keyframes retour{0%{translate:-36px 0;box-shadow:0 0 0 3px var(--sun);animation-timing-function:cubic-bezier(.2,.8,.2,1)}35%{translate:0 0;box-shadow:0 0 0 3px var(--sun)}100%{box-shadow:0 0 0 3px transparent}}
 .toast i{position:relative;display:grid;place-items:center;width:36px;height:36px;margin-left:-12px;flex:none}.toast i>svg{width:18px;height:18px}.toast i .delay{position:absolute;inset:0;width:36px;height:36px;transform:rotate(-90deg)}
-.delay circle{fill:none;stroke:#ffffffb0;stroke-width:2.5;stroke-dasharray:1;animation:delai linear forwards}.held .delay circle{animation-play-state:paused}@keyframes delai{to{stroke-dashoffset:1}}
+.toast .later{padding:0;width:44px;display:grid;place-items:center;background:none}.toast .later svg{width:20px}.toast button{flex:none}
+[data-look=hiver] .short .hero-text p{text-shadow:0 0 6px var(--sky-2),0 0 12px var(--sky-2),0 0 18px var(--sky-2)}
+.steps{display:grid;gap:12px;padding:0;margin:0;list-style:none;counter-reset:e}.steps li{counter-increment:e;display:flex;align-items:center;gap:14px;font-weight:600}.steps li::before{content:counter(e);flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--tint)}
+.delay circle{fill:none;stroke:#ffffffb0;stroke-width:2.5;stroke-dasharray:1;animation:delai linear forwards}.held .toast .later{padding:0;width:44px;display:grid;place-items:center;background:none}.toast .later svg{width:20px}.toast button{flex:none}
+[data-look=hiver] .short .hero-text p{text-shadow:0 0 6px var(--sky-2),0 0 12px var(--sky-2),0 0 18px var(--sky-2)}
+.steps{display:grid;gap:12px;padding:0;margin:0;list-style:none;counter-reset:e}.steps li{counter-increment:e;display:flex;align-items:center;gap:14px;font-weight:600}.steps li::before{content:counter(e);flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--tint)}
+.delay circle{animation-play-state:paused}@keyframes delai{to{stroke-dashoffset:1}}
 @media(max-width:719px){.sheet header{position:relative;touch-action:none;margin-top:-20px;padding-top:24px}.sheet header::before{content:'';position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line)}}
 
 /* Tablette : barre latérale compacte */
