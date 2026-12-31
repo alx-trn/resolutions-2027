@@ -14,7 +14,7 @@ npm run dev
 
 `scripts/parcours.mjs` et `scripts/synchro.mjs` rejouent l'app dans Chrome. Le second demande les émulateurs Firebase et une version construite avec `npx vite build --mode emulateur`.
 
-Chaque fusion dans `main` met le site en ligne avec GitHub Pages.
+Le site est servi par GitHub Pages depuis la branche `gh-pages`, qui contient le résultat de `npm run build`. `npm run publier` la met à jour.
 
 ## Où se trouve quoi
 
