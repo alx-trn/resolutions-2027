@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { keyOf } from './dates.ts'
-import { withMark, type Data, type Mark, type Resolution } from './logic.ts'
+import { withMark, type Data, type Mark, type Mood, type Resolution } from './logic.ts'
 import { applyOps, joinOps, type Op } from './merge.ts'
 
 // Les données vivent d'abord sur l'appareil. Une fois l'appareil relié à un compte, chaque geste
@@ -37,6 +37,7 @@ export const setMark = (date: Date, id: string, value: Mark | undefined) => {
   commit({ type: 'jour', key: keyOf(date), id, mark: value ?? null, plein: log.plein })
   return log
 }
+export const setDiary = (key: string, mood: Mood | undefined, note: string) => commit({ type: 'carnet', key, mood: mood ?? null, note: note.trim() })
 
 /* Côté synchronisation */
 export const linkedTo = () => get(LINK)

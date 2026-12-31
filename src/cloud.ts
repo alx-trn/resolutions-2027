@@ -41,6 +41,7 @@ export function start(report: (s: Partial<SyncState>) => void) {
       for (const op of ops.slice(i, i + 400)) {
         if (op.type === 'resolution') batch.set(doc(db, 'users', uid, 'resolutions', op.value.id), op.value)
         else if (op.type === 'suppression') batch.delete(doc(db, 'users', uid, 'resolutions', op.id))
+        else if (op.type === 'carnet') batch.set(doc(db, 'users', uid, 'jours', op.key), { mood: op.mood ?? deleteField(), note: op.note || deleteField() }, { merge: true })
         else batch.set(doc(db, 'users', uid, 'jours', op.key), { marks: { [op.id]: op.mark ?? deleteField() }, plein: op.plein }, { merge: true })
       }
       batch.commit().catch(fail) // hors-ligne, l'envoi attend le retour du réseau

@@ -29,6 +29,8 @@ try {
   await B.is('Lire 20 pages', true); await A.is('Boire assez d’eau', false)
   assert.deepEqual([await A.count(), await B.count()], [2, 2]); console.log('fusion sans doublon : ok')
   await A.check('Boire assez d’eau'); await B.is('Boire assez d’eau', true); console.log('en direct : ok')
+  await A.p.click('.moods button >> nth=3'); await A.p.fill('.note textarea', 'Belle journée')
+  await B.p.waitForSelector('.moods button:nth-child(4)[aria-pressed="true"]'); await B.p.waitForFunction(() => document.querySelector('.note textarea')?.value === 'Belle journée'); await B.is('Boire assez d’eau', true); console.log('humeur et mot du jour : ok')
   await B.c.setOffline(true); await B.check('Lire 20 pages'); await B.is('Lire 20 pages', false)
   await A.is('Lire 20 pages', true); await B.c.setOffline(false); await A.p.waitForSelector('.check[aria-label="Lire 20 pages"][aria-checked="false"]', { timeout: 20000 }); console.log('retour du réseau : ok')
   // Un geste fait avant que Firebase soit chargé passe par la file.
