@@ -63,13 +63,13 @@ const Fallen = () => (
   </svg>
 )
 
-export function Scene({ look, still, compact }: { look: Look; still: boolean; compact?: boolean }) {
+export function Scene({ look, still, compact, bare }: { look: Look; still: boolean; compact?: boolean; bare?: boolean }) {
   return (
     <div className={`scene${still ? ' still' : ''}`} aria-hidden="true">
       <div className="sun">{look === 'ete' && <i className="rays" />}<b /></div>
       <Landscape look={look} />
-      {!compact && (isSeason(look) ? <Tree season={look} /> : <Plant />)}
-      {look === 'printemps' && <Flowers />}
+      {!compact && !bare && (isSeason(look) ? <Tree season={look} /> : <Plant />)}
+      {look === 'printemps' && !bare && <Flowers />}
       {look === 'automne' && <Fallen />}
       {!compact && <Particles look={look} density={look === 'hiver' ? 2.4 : 2.2} still={still} />}
     </div>

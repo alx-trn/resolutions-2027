@@ -1,10 +1,11 @@
-import type { Data, DayLog, Mark, Resolution } from './logic.ts'
+import type { Data, DayLog, Mark, Mood, Resolution } from './logic.ts'
 
 /** Une modification, telle qu'elle part vers le nuage. */
 export type Op =
   | { type: 'resolution'; value: Resolution }
   | { type: 'suppression'; id: string }
   | { type: 'jour'; key: string; id: string; mark: Mark | null; plein: boolean }
+  | { type: 'carnet'; key: string; mood: Mood | null; note: string }
 
 /**
  * Premier branchement d'un appareil : ce qu'il faut ajouter au compte pour ne rien perdre de l'appareil.
@@ -22,8 +23,9 @@ export function joinOps(local: Data, remote: Data): Op[] {
     const there = remote.days[key]
     for (const [id, mark] of Object.entries(log.marks)) {
       const target = ids[id] ?? id
-      if (!there?.marks[target]) ops.push({ type: 'jour', key, id: target, mark, plein: !!there?.plein || log.plein })
+      if (!there?.marks?.[target]) ops.push({ type: 'jour', key, id: target, mark, plein: !!there?.plein || log.plein })
     }
+    if ((log.mood && !there?.mood) || (log.note && !there?.note)) ops.push({ type: 'carnet', key, mood: there?.mood ?? log.mood ?? null, note: there?.note || log.note || '' })
   }
   return ops
 }
@@ -33,10 +35,13 @@ export function applyOps(data: Data, ops: Op[]): Data {
   for (const op of ops) {
     if (op.type === 'resolution') resolutions[op.value.id] = op.value
     else if (op.type === 'suppression') delete resolutions[op.id]
-    else {
+    else if (op.type === 'carnet') {
+      const { mood: _, note: __, ...rest } = days[op.key] ?? { marks: {}, plein: false }
+      days[op.key] = { ...rest, ...(op.mood && { mood: op.mood }), ...(op.note && { note: op.note }) }
+    } else {
       const marks = { ...days[op.key]?.marks }
       if (op.mark) marks[op.id] = op.mark; else delete marks[op.id]
-      days[op.key] = { marks, plein: op.plein }
+      days[op.key] = { ...days[op.key], marks, plein: op.plein }
     }
   }
   return { resolutions, days }

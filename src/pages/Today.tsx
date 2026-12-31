@@ -9,6 +9,7 @@ import { CAN_SYNC, useSync } from '../sync'
 import { cap, fmt, plural, streakText } from '../text'
 import { SEASON_NAMES } from '../theme'
 import { Badge } from '../ui/Badge'
+import { Diary } from '../ui/Diary'
 import { Card } from '../ui/Card'
 import { Counter } from '../ui/Counter'
 import { useToast } from '../ui/Toast'
@@ -132,6 +133,7 @@ export function Today({ now, look, still, showCatalogue, openLook, openAccount }
           <div className="bar" role="progressbar" aria-label="Progression vers le niveau suivant" aria-valuenow={Math.round(level.ratio * 100)}><motion.i initial={false} animate={{ scaleX: level.ratio }} transition={{ type: 'spring', duration: .8, bounce: 0 }} /></div>
           <small>Encore {plural(level.left, 'goutte')} avant le niveau {level.level + 1}. Une action en donne {DROPS.action}, une journée complète {DROPS.day} de plus.</small>
         </Card>}
+        {started && <Card className="diary"><Diary key={keyOf(date)} day={keyOf(date)} title={isToday ? 'Comment tu te sens ?' : 'Ton humeur ce jour-là'} /></Card>}
         {!started && <Card className="year">
           <Ring ratio={y.ratio}><strong><Counter value={y.phase === 'avant' ? y.until : y.day} /></strong><span>{y.phase === 'avant' ? (y.until > 1 ? 'jours avant' : 'jour avant') : 'sur 365'}</span></Ring>
           <div><h2>Ton année</h2><p>Deux ou trois résolutions suffisent pour bien commencer.</p></div>
