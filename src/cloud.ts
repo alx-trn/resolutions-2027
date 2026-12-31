@@ -1,7 +1,7 @@
 // Chargé à part : l'app démarre sans attendre Firebase.
 import { initializeApp } from 'firebase/app'
 import {
-  GoogleAuthProvider, connectAuthEmulator, createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, type User,
+  GoogleAuthProvider, connectAuthEmulator, getAuth, onAuthStateChanged, signInWithCredential, signInWithPopup, signOut, type User,
 } from 'firebase/auth'
 import {
   clearIndexedDbPersistence, collection, connectFirestoreEmulator, deleteField, doc, getDocsFromServer, initializeFirestore, onSnapshot, persistentLocalCache, persistentMultipleTabManager,
@@ -23,6 +23,8 @@ const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabMana
 if (import.meta.env.MODE === 'emulateur') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  // La fenêtre Google n'existe pas dans les émulateurs : les tests se connectent par ici.
+  Object.assign(window, { connexionTest: (email: string) => signInWithCredential(auth, GoogleAuthProvider.credential(JSON.stringify({ sub: email, email, email_verified: true }))) })
 }
 
 const toData = (rs: QuerySnapshot, ds: QuerySnapshot): Data => ({
@@ -82,9 +84,6 @@ export function start(report: (s: Partial<SyncState>) => void) {
 }
 
 export const google = () => signInWithPopup(auth, new GoogleAuthProvider())
-export const login = (email: string, password: string) => signInWithEmailAndPassword(auth, email, password)
-export const signup = (email: string, password: string) => createUserWithEmailAndPassword(auth, email, password)
-export const reset = (email: string) => sendPasswordResetEmail(auth, email)
 
 /** Quitte le compte et vide l'appareil, seulement une fois que tout est bien envoyé. */
 export async function logout() {
@@ -98,15 +97,9 @@ export async function logout() {
 }
 
 const MESSAGES: Record<string, string> = {
-  'auth/invalid-credential': 'Adresse e-mail ou mot de passe incorrect.',
-  'auth/invalid-email': 'Cette adresse e-mail n’est pas valide.',
-  'auth/email-already-in-use': 'Un compte existe déjà avec cette adresse. Connecte-toi plutôt.',
-  'auth/weak-password': 'Choisis un mot de passe d’au moins 6 caractères.',
-  'auth/password-does-not-meet-requirements': 'Choisis un mot de passe plus long et plus varié.',
-  'auth/missing-password': 'Entre ton mot de passe.',
   'auth/too-many-requests': 'Trop d’essais. Attends quelques minutes puis réessaie.',
   'auth/network-request-failed': 'Pas de connexion internet. Réessaie une fois en ligne.',
-  'auth/popup-blocked': 'La fenêtre Google a été bloquée. Autorise-la, ou utilise ton e-mail.',
+  'auth/popup-blocked': 'La fenêtre Google a été bloquée. Autorise-la, puis réessaie.',
   'auth/unauthorized-domain': 'Cette adresse web n’est pas autorisée dans Firebase.',
   'auth/operation-not-allowed': 'Ce mode de connexion n’est pas activé dans Firebase.',
   'permission-denied': 'Le compte refuse l’accès aux données. Vérifie les règles Firestore.',
