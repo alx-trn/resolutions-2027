@@ -11,7 +11,7 @@ const device = async (w, h, sw = 'block') => {
   const add = async n => { await p.click('.plus'); await p.click('text=Nouvelle résolution'); await p.waitForTimeout(450); await p.click(`.idea:has-text("${n}")`); await p.click('text=Ajouter à mes résolutions'); await p.waitForTimeout(450) }
   const today = async () => { await p.click('.tabs a:has-text(\"Aujourd’hui\")'); await p.waitForTimeout(450) }
   const account = async () => { await p.click('.plus'); await p.click('.fab li:nth-child(3) button'); await p.waitForTimeout(450) }
-  const sign = async (mode, email) => { await account(); if (mode === 'creation') await p.click('text=Créer un compte'); await p.fill('#email', email); await p.fill('#mdp', 'motdepasse'); await p.click(mode === 'creation' ? 'text=Créer mon compte' : 'text=Me connecter') }
+  const sign = async email => { await account(); await p.waitForSelector('.google:enabled'); await p.evaluate(e => window.connexionTest(e), email) }
   const synced = () => p.waitForSelector('text=Tout est synchronisé.')
   const close = async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(400) }
   const check = n => p.click(`.check[aria-label="${n}"]`)
@@ -24,8 +24,8 @@ try {
   await A.add('Lire 20 pages'); await A.today(); await A.check('Lire 20 pages')
   await B.add('Lire 20 pages'); await B.add('Boire assez d’eau'); await B.today()
   await A.account(); await A.p.screenshot({ path: `${out}/compte-pc.png` }); await A.close()
-  await A.sign('creation', mail); await A.synced(); await A.p.screenshot({ path: `${out}/compte-ok-pc.png` }); await A.close()
-  await B.sign('connexion', mail); await B.synced(); await B.p.screenshot({ path: `${out}/compte-ok-mobile.png` }); await B.close()
+  await A.sign(mail); await A.synced(); await A.p.screenshot({ path: `${out}/compte-ok-pc.png` }); await A.close()
+  await B.sign(mail); await B.synced(); await B.p.screenshot({ path: `${out}/compte-ok-mobile.png` }); await B.close()
   await B.is('Lire 20 pages', true); await A.is('Boire assez d’eau', false)
   assert.deepEqual([await A.count(), await B.count()], [2, 2]); console.log('fusion sans doublon : ok')
   await A.check('Boire assez d’eau'); await B.is('Boire assez d’eau', true); console.log('en direct : ok')
@@ -39,11 +39,11 @@ try {
   assert.ok(await A.p.evaluate(() => localStorage.getItem('resolutions-2027:file')))
   await B.is('Lire 20 pages', true); await A.is('Lire 20 pages', true); console.log('file d’attente : ok')
   await B.account(); await B.synced(); await B.p.click('text=Me déconnecter'); await B.p.waitForSelector('text=Choisir mes résolutions'); console.log('déconnexion : ok')
-  await B.sign('creation', 'b' + mail); await B.synced(); await B.close(); assert.equal(await B.count(), 0); console.log('comptes séparés : ok')
+  await B.sign('b' + mail); await B.synced(); await B.close(); assert.equal(await B.count(), 0); console.log('comptes séparés : ok')
   await B.account(); await B.p.click('text=Me déconnecter'); await B.p.waitForLoadState(); await B.p.waitForTimeout(1500)
-  await B.sign('connexion', mail); await B.synced(); await B.close(); await B.is('Lire 20 pages', true); console.log('reconnexion : ok')
+  await B.sign(mail); await B.synced(); await B.close(); await B.is('Lire 20 pages', true); console.log('reconnexion : ok')
   // Un appareil relié, relancé sans réseau, garde ses gestes et les envoie au retour.
-  const C = await device(820, 1100, 'allow'); await C.sign('connexion', mail); await C.synced(); await C.close(); await C.p.evaluate(() => navigator.serviceWorker.ready)
+  const C = await device(820, 1100, 'allow'); await C.sign(mail); await C.synced(); await C.close(); await C.p.evaluate(() => navigator.serviceWorker.ready)
   await C.c.setOffline(true); await C.p.reload(); await C.is('Lire 20 pages', true); await C.check('Lire 20 pages'); await C.p.waitForTimeout(1500); await C.p.reload(); await C.is('Lire 20 pages', false)
   await C.c.setOffline(false); await A.p.waitForSelector('.check[aria-label="Lire 20 pages"][aria-checked="false"]', { timeout: 25000 }); console.log('relance sans réseau : ok')
   assert.deepEqual(errors, [])
