@@ -58,7 +58,7 @@ const run = async (name, w, h, theme) => {
     await p.click('.segmented >> text=En cours'); await wait(500); await pulled('.btn.add', 60, 5); await p.click('.expand:has-text("Lire")'); await wait(500); await pulled('.btn:has-text("Modifier")', 40, 5)
   }
   await plus.click(); await wait(60); await plus.click(); await wait(60); await plus.click(); await wait(600); assert.equal(await p.locator('#actions li button').count(), 3 - (await p.locator('#actions').getByText('compte').count() ? 0 : 1)); await shot('menu'); await p.keyboard.press('Escape')
-  await p.click('.tabs >> text=Aujourd’hui'); await wait(500); await p.click('.week li:nth-child(1) button'); await wait(600); assert.equal(await p.locator('.actions h2').count(), 1); await shot('lundi')
+  await p.click('.tabs a:has-text(\"Aujourd’hui\")'); await wait(500); await p.click('.week li:nth-child(1) button'); await wait(600); assert.equal(await p.locator('.actions h2').count(), 1); await shot('lundi')
   assert.deepEqual(errors, []); await c.close(); return `${name} : ok`
 }
 const done = await Promise.allSettled([run('mobile', 390, 844, { theme: 'melange' }), run('petit', 340, 700, { theme: 'foret' }), run('tablette', 820, 1100, { theme: 'saisons', season: 'automne' }), run('pc', 1360, 860, { theme: 'saisons', season: 'printemps' })])

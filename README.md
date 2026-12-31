@@ -12,7 +12,7 @@ npm run dev
 `npm run build` vérifie les types puis construit l'app dans `dist/`.
 `npm run build:apercu` produit un aperçu en un seul fichier dans `dist-apercu/`.
 
-`scripts/parcours.mjs`, `jardin.mjs`, `interactions.mjs`, `hors-ligne.mjs` et `synchro.mjs` rejouent l'app dans Chrome. Le dernier demande les émulateurs Firebase et une version construite avec `npx vite build --mode emulateur`.
+`scripts/parcours.mjs`, `jardin.mjs`, `interactions.mjs`, `hors-ligne.mjs`, `mobile.mjs` et `synchro.mjs` rejouent l'app dans Chrome. Le dernier demande les émulateurs Firebase et une version construite avec `npx vite build --mode emulateur`.
 
 Le site est servi par GitHub Pages depuis la branche `gh-pages`, qui contient le résultat de `npm run build`. `npm run publier` la met à jour.
 
@@ -38,3 +38,4 @@ Le site est servi par GitHub Pages depuis la branche `gh-pages`, qui contient le
 3. Jardin et Bilan
 4. Interactions
 5. Hors-ligne et mise en ligne
+6. Refonte de la version téléphone (moins de 720 px)

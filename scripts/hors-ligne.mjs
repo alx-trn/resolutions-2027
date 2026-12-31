@@ -26,12 +26,12 @@ const run = async (name, w, h, theme) => {
   await p.goto(url); await p.evaluate(() => navigator.serviceWorker.ready)
   const cdp = await c.newCDPSession(p)
   const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors'); assert.deepEqual(installabilityErrors.filter(e => e.errorId !== 'in-incognito'), [])
-  assert.equal(await p.evaluate(() => document.querySelector('meta[name=theme-color]').content), await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()))
+  assert.equal(await p.evaluate(() => document.querySelector('meta[name=theme-color]').content), await p.evaluate(v => getComputedStyle(document.documentElement).getPropertyValue(v).trim(), w < 720 ? '--sky-1' : '--bg'))
   await p.click('.plus'); await shot('menu'); await p.click('text=Installer l’app'); await p.waitForSelector('text=fonctionne déjà hors-ligne'); await shot('installer'); await p.keyboard.press('Escape'); await p.waitForTimeout(400)
   await p.click('text=Choisir mes résolutions'); await p.click('.idea:has-text("Lire 20 pages")'); await p.click('text=Ajouter à mes résolutions'); await p.waitForTimeout(400)
   await cut(true); await p.waitForSelector('text=Tu es hors-ligne'); await shot('coupure')
   await p.goto('about:blank'); await p.goto(url); await p.click('.check[aria-label="Lire 20 pages"]'); await p.waitForTimeout(400)
-  for (const t of ['Résolutions', 'Jardin', 'Bilan', 'Aujourd’hui']) { await p.click(`.tabs >> text=${t}`); await p.waitForTimeout(450) }
+  for (const t of ['Résolutions', 'Jardin', 'Bilan', 'Aujourd’hui']) { await p.click(`.tabs a:has-text("${t}")`); await p.waitForTimeout(450) }
   await p.reload(); await p.waitForSelector('.check[aria-checked="true"]'); assert.ok(await p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some(f => f.status === 'loaded') })); await shot('sans-reseau')
   // Nouvelle version : elle attend l'accord, puis remplace l'ancienne sans perdre les données.
   await cut(false)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { seasonOf, type Season } from './dates'
 
@@ -15,13 +15,16 @@ export const THEMES: { id: Theme; name: string; note: string }[] = [
 ]
 export const SEASON_NAMES: Record<Season, string> = { printemps: 'Printemps', ete: 'Été', automne: 'Automne', hiver: 'Hiver' }
 
-export interface Settings { theme: Theme; season: SeasonChoice; effects: boolean }
+/** `auto` suit le réglage de l'appareil. */
+export type MotionChoice = 'auto' | 'oui' | 'non'
+export interface Settings { theme: Theme; season: SeasonChoice; motion: MotionChoice }
 const KEY = 'resolutions-2027:apparence'
-const DEFAULTS: Settings = { theme: 'saisons', season: 'auto', effects: true }
+const DEFAULTS: Settings = { theme: 'saisons', season: 'auto', motion: 'auto' }
 
 function load(): Settings {
   try {
-    const s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    const s = { ...DEFAULTS, ...(saved.effects === false && { motion: 'non' }), ...saved } // `effects` : ancien réglage
     if (!THEMES.some(t => t.id === s.theme)) s.theme = DEFAULTS.theme
     if (s.season !== 'auto' && !(s.season in SEASON_NAMES)) s.season = 'auto'
     return s
@@ -31,17 +34,14 @@ function load(): Settings {
 export const lookOf = (s: Settings, now: Date): Look =>
   s.theme !== 'saisons' ? s.theme : s.season === 'auto' ? seasonOf(now) : s.season
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const REDUCE = '(prefers-reduced-motion: reduce)'
+const calm = () => 'calme' in document.documentElement.dataset
 
 export function useSettings(now: Date) {
   const [settings, setSettings] = useState(load)
   const look = lookOf(settings, now)
   useEffect(() => { 
     document.documentElement.dataset.look = look
-    // La barre du téléphone ou de la fenêtre prend la couleur du fond.
-    let meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')
-    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta) }
-    meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
   }, [look])
   const update = useCallback((patch: Partial<Settings>) => {
     const apply = () => setSettings(s => {
@@ -57,6 +57,15 @@ export function useSettings(now: Date) {
   return { settings, look, update }
 }
 
+/** La barre du téléphone prend la couleur du haut de la page. */
+export function useBarColor(name: '--bg' | '--sky-1', look: Look) {
+  useEffect(() => {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]')
+    if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.append(meta) }
+    meta.content = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  }, [name, look])
+}
+
 export function useNow() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -68,13 +77,20 @@ export function useNow() {
   return now
 }
 
-export function useCalm() {
-  const [v, set] = useState(calm)
+export function useMedia(query: string) {
+  const [v, set] = useState(() => matchMedia(query).matches)
   useEffect(() => {
-    const m = matchMedia('(prefers-reduced-motion: reduce)')
-    const f = () => set(m.matches)
-    m.addEventListener('change', f)
+    const m = matchMedia(query), f = () => set(m.matches)
+    f(); m.addEventListener('change', f)
     return () => m.removeEventListener('change', f)
-  }, [])
+  }, [query])
   return v
+}
+export const useMobile = () => useMedia('(max-width:719px)')
+
+/** Vrai quand rien ne doit bouger. `asked` : l'appareil le demande et rien n'a été choisi dans l'app. */
+export function useCalm(motion: MotionChoice) {
+  const reduce = useMedia(REDUCE), still = motion === 'non' || (motion === 'auto' && reduce)
+  useLayoutEffect(() => { document.documentElement.toggleAttribute('data-calme', still) }, [still])
+  return { calm: still, asked: motion === 'auto' && reduce }
 }

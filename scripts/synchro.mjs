@@ -9,7 +9,7 @@ const device = async (w, h, sw = 'block') => {
   p.setDefaultTimeout(8000); p.on('pageerror', e => errors.push(String(e)))
   await p.goto(url)
   const add = async n => { await p.click('.plus'); await p.click('text=Nouvelle résolution'); await p.waitForTimeout(450); await p.click(`.idea:has-text("${n}")`); await p.click('text=Ajouter à mes résolutions'); await p.waitForTimeout(450) }
-  const today = async () => { await p.click('.tabs >> text=Aujourd’hui'); await p.waitForTimeout(450) }
+  const today = async () => { await p.click('.tabs a:has-text(\"Aujourd’hui\")'); await p.waitForTimeout(450) }
   const account = async () => { await p.click('.plus'); await p.click('.fab li:nth-child(3) button'); await p.waitForTimeout(450) }
   const sign = async (mode, email) => { await account(); if (mode === 'creation') await p.click('text=Créer un compte'); await p.fill('#email', email); await p.fill('#mdp', 'motdepasse'); await p.click(mode === 'creation' ? 'text=Créer mon compte' : 'text=Me connecter') }
   const synced = () => p.waitForSelector('text=Tout est synchronisé.')
