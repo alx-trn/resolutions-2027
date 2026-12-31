@@ -17,6 +17,9 @@ npm run dev
 - `src/scene/` : les décors dessinés et les particules (neige, pétales, feuilles, lumière)
 - `src/styles.css` : les couleurs de chaque ambiance, puis la mise en page
 - `src/theme.ts` : le choix de l'ambiance et de la saison
+- `src/logic.ts` : séries, jokers, gouttes et niveaux (testé par `npm test`)
+- `src/store.ts` : lecture et écriture des données
+- `src/catalogue.ts` : les idées de résolutions
 - `src/pages/` : les écrans
 
 ## Avancement
