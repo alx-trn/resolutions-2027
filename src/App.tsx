@@ -1,10 +1,15 @@
 import { CalendarHeart, House, Palette, Plus, Sprout, Target } from 'lucide-react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import { Garden, Resolutions, Review, Today } from './pages/pages'
+import { Garden } from './pages/Garden'
+import { Resolutions } from './pages/Resolutions'
+import { Review } from './pages/Review'
+import { Today } from './pages/Today'
+import type { ResolutionsView } from './pages/types'
 import { Backdrop } from './scene/Scene'
 import { useCalm, useNow, useSettings } from './theme'
 import { Appearance } from './ui/Appearance'
+import { Toasts } from './ui/Toast'
 
 const TABS = [
   { id: 'aujourdhui', name: 'Aujourd’hui', Icon: House, Page: Today },
@@ -28,6 +33,7 @@ export function App() {
   const { settings, look, update } = useSettings(now)
   const [[tab, dir], setNav] = useState<[Tab, number]>(() => [fromHash(), 0])
   const [sheet, setSheet] = useState(false), [menu, setMenu] = useState(false)
+  const [view, setView] = useState<ResolutionsView>('miennes')
   const fab = useRef<HTMLDivElement>(null)
   const still = calm || !settings.effects
 
@@ -46,12 +52,13 @@ export function App() {
   }, [menu])
 
   const go = (t: Tab) => { setMenu(false); location.hash = t }
+  const showCatalogue = () => { setView('catalogue'); go('resolutions') }
   const openLook = () => { setMenu(false); setSheet(true) }
   const { Page } = TABS[index(tab)]
-  const actions = [{ name: 'Nouvelle résolution', Icon: Target, run: () => go('resolutions') }, { name: 'Changer d’ambiance', Icon: Palette, run: openLook }]
+  const actions = [{ name: 'Nouvelle résolution', Icon: Target, run: showCatalogue }, { name: 'Changer d’ambiance', Icon: Palette, run: openLook }]
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="user"><Toasts>
       <Backdrop look={look} still={still} />
       <div className="app">
         <nav aria-label="Navigation principale">
@@ -80,12 +87,12 @@ export function App() {
         <main>
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
             <motion.div key={tab} className="page" custom={dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ type: 'spring', duration: .4, bounce: 0 }}>
-              <Page now={now} look={look} still={still} go={go} openLook={openLook} />
+              <Page now={now} look={look} still={still} openLook={openLook} view={view} setView={setView} showCatalogue={showCatalogue} />
             </motion.div>
           </AnimatePresence>
         </main>
       </div>
       <Appearance open={sheet} onClose={() => setSheet(false)} settings={settings} update={update} now={now} />
-    </MotionConfig>
+    </Toasts></MotionConfig>
   )
 }

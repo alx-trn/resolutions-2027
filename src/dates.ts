@@ -43,3 +43,9 @@ export const greeting = (now: Date) => {
   const h = now.getHours()
   return h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'
 }
+
+/** Clé locale AAAA-MM-JJ. */
+export const keyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+/** Lundi = 0, dimanche = 6. */
+export const weekday = (d: Date) => (d.getDay() + 6) % 7
