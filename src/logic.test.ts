@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { addDays, keyOf, weekOf } from './dates.ts'
-import { dropsOf, jokersLeft, levelOf, planOf, progressOf, streakOf, withMark, type Data, type Frequency, type Mark, type Resolution } from './logic.ts'
+import { dropsOf, jokersLeft, levelOf, planOf, progressOf, streakOf, withMark, reordered, sorted, type Data, type Sort, type Frequency, type Mark, type Resolution } from './logic.ts'
 
 const TODAY = new Date(2027, 2, 31) // mercredi, juste après le passage à l'heure d'été
 const res = (freq: Frequency, id = 'a', since = '2027-01-01'): Resolution => ({ id, name: id, why: '', mini: '', icon: '', domain: '', freq, since, order: 0 })
@@ -55,4 +55,13 @@ test('une résolution n’apparaît pas avant sa création', () => {
 test('niveaux', () => {
   assert.deepEqual([levelOf(0).level, levelOf(49).level, levelOf(50).level, levelOf(150).name], [1, 1, 2, 'Pousse'])
   assert.equal(levelOf(60).left, 90)
+})
+
+test('tri par série ou par domaine, et déplacement', () => {
+  const mk = (id: string, domain: string, order: number): Resolution => ({ id, name: id, why: '', mini: '', icon: '', domain, freq: { kind: 'jours', days: [0, 1, 2, 3, 4, 5, 6] }, since: '2027-03-01', order })
+  const today = new Date(2027, 2, 10), d: Data = { resolutions: { a: mk('a', 'z', 1), b: mk('b', 'm', 2), c: mk('c', 'z', 3) }, days: { '2027-03-10': { marks: { c: 'fait' }, plein: false } } }
+  const ids = (by: Sort) => sorted(d, by, today).map(r => r.id).join('')
+  assert.deepEqual([ids('ordre'), ids('serie'), ids('domaine')], ['abc', 'cab', 'bac'])
+  assert.deepEqual(reordered(d, ['a', 'c', 'b']).map(r => [r.id, r.order]), [['c', 2], ['b', 3]])
+  assert.deepEqual(reordered(d, ['a', 'b', 'c']), [])
 })

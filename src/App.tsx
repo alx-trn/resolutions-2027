@@ -1,4 +1,4 @@
-import { CalendarHeart, Cloud, House, Palette, Plus, Sprout, Target } from 'lucide-react'
+import { CalendarHeart, Cloud, House, Palette, Sprout, Target } from 'lucide-react'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Garden } from './pages/Garden'
@@ -9,6 +9,8 @@ import type { ResolutionsView } from './pages/types'
 import { Backdrop } from './scene/Scene'
 import { useCalm, useNow, useSettings } from './theme'
 import { CAN_SYNC, useSync } from './sync'
+import { Magnet } from './ui/Magnet'
+import { Morph } from './ui/Morph'
 import { Account } from './ui/Account'
 import { Appearance } from './ui/Appearance'
 import { Toasts } from './ui/Toast'
@@ -84,9 +86,9 @@ export function App() {
                   </motion.li>))}
               </motion.ul>}
             </AnimatePresence>
-            <button className="plus" aria-expanded={menu} aria-controls="actions" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenu(!menu)}>
-              <motion.i animate={{ rotate: menu ? 135 : 0 }} transition={{ type: 'spring', duration: .4, bounce: .2 }}><Plus /></motion.i>
-            </button>
+            <Magnet><button className="plus" aria-expanded={menu} aria-controls="actions" aria-label={menu ? 'Fermer le menu' : 'Ouvrir le menu'} onClick={() => setMenu(!menu)}>
+              <Morph shape={menu ? 'croix' : 'plus'} />
+            </button></Magnet>
           </div>
         </nav>
         <main>

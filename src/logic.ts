@@ -10,6 +10,7 @@ export interface Data { resolutions: Record<string, Resolution>; days: Record<st
 
 export const JOKERS_PER_MONTH = 2
 export const mark = (d: Data, date: Date, id: string): Mark | undefined => d.days[keyOf(date)]?.marks[id]
+export type Sort = 'ordre' | 'serie' | 'domaine'
 export const listed = (d: Data) => Object.values(d.resolutions).sort((a, b) => a.order - b.order || a.since.localeCompare(b.since))
 
 export const doneInWeek = (d: Data, r: Resolution, date: Date) => weekOf(date).filter(x => mark(d, x, r.id) === 'fait').length
@@ -79,6 +80,15 @@ export function levelOf(drops: number) {
   const from = threshold(level), to = threshold(level + 1)
   return { level, name: NAMES.find(([l]) => level >= l)![1], ratio: (drops - from) / (to - from), left: to - drops }
 }
+
+/** Tri de la liste. Mon ordre départage les égalités. */
+export function sorted(d: Data, by: Sort, today: Date) {
+  const rs = listed(d)
+  if (by === 'serie') { const n = new Map(rs.map(r => [r.id, streakOf(d, r, today)])); return rs.sort((a, b) => n.get(b.id)! - n.get(a.id)!) }
+  return by === 'domaine' ? rs.sort((a, b) => a.domain.localeCompare(b.domain)) : rs
+}
+/** Les résolutions à réenregistrer pour obtenir cet ordre. */
+export const reordered = (d: Data, ids: string[]) => ids.flatMap((id, i) => { const r = d.resolutions[id]; return r && r.order !== i + 1 ? [{ ...r, order: i + 1 }] : [] })
 
 /* Jardin */
 export const STAGES: [number, string][] = [[0, 'Graine'], [1, 'Pousse'], [5, 'Jeune plant'], [15, 'En bouton'], [40, 'En fleur'], [90, 'Épanouie']]

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { keyOf } from './dates.ts'
-import { withMark, type Data, type Mark, type Mood, type Resolution } from './logic.ts'
+import { listed, reordered, withMark, type Data, type Mark, type Mood, type Resolution } from './logic.ts'
 import { applyOps, joinOps, type Op } from './merge.ts'
 
 // Les données vivent d'abord sur l'appareil. Une fois l'appareil relié à un compte, chaque geste
@@ -22,15 +22,22 @@ addEventListener('storage', e => { if (e.key === KEY) show(read(e.newValue)) })
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 export const useData = () => useSyncExternalStore(subscribe, () => data)
 
-function commit(op: Op) {
-  set(applyOps(data, [op]))
+function commit(...ops: Op[]) {
+  if (!ops.length) return
+  set(applyOps(data, ops))
   if (!get(LINK)) return
-  if (send) send([op])
-  else put(QUEUE, JSON.stringify([...queued(), op]))
+  if (send) send(ops)
+  else put(QUEUE, JSON.stringify([...queued(), ...ops]))
 }
 const queued = (): Op[] => { try { return JSON.parse(get(QUEUE) ?? '[]') } catch { return [] } }
 
 export const saveResolution = (value: Resolution) => commit({ type: 'resolution', value })
+/** Range les résolutions et rend l'ordre d'avant. */
+export function saveOrder(ids: string[]) {
+  const before = listed(data).map(r => r.id)
+  commit(...reordered(data, ids).map(value => ({ type: 'resolution' as const, value })))
+  return before
+}
 export const removeResolution = (id: string) => commit({ type: 'suppression', id })
 export const setMark = (date: Date, id: string, value: Mark | undefined) => {
   const log = withMark(data, date, id, value)

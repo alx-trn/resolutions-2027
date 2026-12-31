@@ -1,7 +1,7 @@
 import type { PointerEvent, ReactNode } from 'react'
 
 /** Halo discret qui suit la souris ; ignoré au doigt. */
-const follow = (e: PointerEvent<HTMLElement>) => {
+export const follow = (e: PointerEvent<HTMLElement>) => {
   if (e.pointerType !== 'mouse') return
   const r = e.currentTarget.getBoundingClientRect()
   e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`)
