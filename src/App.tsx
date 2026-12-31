@@ -92,7 +92,7 @@ export function App() {
         <main>
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
             <motion.div key={tab} className="page" custom={dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ type: 'spring', duration: .4, bounce: 0 }}>
-              <Page now={now} look={look} still={still} openLook={openLook} openAccount={openAccount} view={view} setView={setView} showCatalogue={showCatalogue} />
+              <Page now={now} look={look} still={still} openLook={openLook} view={view} setView={setView} showCatalogue={showCatalogue} />
             </motion.div>
           </AnimatePresence>
         </main>

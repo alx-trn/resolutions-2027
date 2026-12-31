@@ -1,11 +1,10 @@
-import { ArrowRight, Check, ChevronDown, Cloud, Droplet, Ticket } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Droplet, Ticket } from 'lucide-react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { YEAR, daysBetween, greeting, keyOf, nextSeason, seasonOf, weekOf, yearProgress } from '../dates'
 import { DROPS, doneInWeek, dropsOf, jokersLeft, levelOf, mark, planOf, progressOf, streakOf, type Data, type Resolution } from '../logic'
 import { Scene } from '../scene/Scene'
 import { setMark, useData } from '../store'
-import { CAN_SYNC, useSync } from '../sync'
 import { cap, fmt, plural, streakText } from '../text'
 import { SEASON_NAMES } from '../theme'
 import { Badge } from '../ui/Badge'
@@ -89,8 +88,8 @@ const SEASON_HINT = {
   automne: 'La saison de la reprise : c’est le bon moment pour ajuster tes objectifs avant la fin de l’année.',
 }
 
-export function Today({ now, look, still, showCatalogue, openLook, openAccount }: PageProps) {
-  const data = useData(), sync = useSync()
+export function Today({ now, look, still, showCatalogue, openLook }: PageProps) {
+  const data = useData()
   const [picked, setPicked] = useState<string | null>(null), [more, setMore] = useState(false), [burst, setBurst] = useState(0)
   const week = weekOf(now), date = week.find(d => keyOf(d) === picked && daysBetween(d, now) >= 0) ?? now
   const isToday = daysBetween(date, now) === 0
@@ -158,7 +157,6 @@ export function Today({ now, look, still, showCatalogue, openLook, openAccount }
             </motion.div>}
           </AnimatePresence>
         </Card>
-        {CAN_SYNC && sync.status === 'deconnecte' && <Card className="season"><button className="expand" onClick={openAccount}><span className="drop"><Cloud /></span><span><h2>Tes autres appareils</h2><p>Synchroniser avec un compte</p></span><i><ArrowRight /></i></button></Card>}
       </div>
     </>
   )
