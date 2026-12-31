@@ -2,8 +2,8 @@ import { GripVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { AnimatePresence, Reorder, motion, useDragControls } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { CATALOGUE, DOMAINS, type Idea } from '../catalogue'
-import { keyOf } from '../dates'
-import { jokersLeft, listed, sorted, streakOf, type Resolution, type Sort } from '../logic'
+import { addDays, keyOf } from '../dates'
+import { jokersLeft, listed, mark, sorted, streakOf, type Mark, type Resolution, type Sort } from '../logic'
 import { Scene } from '../scene/Scene'
 import { removeResolution, saveOrder, saveResolution, useData } from '../store'
 import { plural, rhythm, streakText } from '../text'
@@ -19,21 +19,22 @@ import type { PageProps } from './types'
 
 const BLANK: Draft = { name: '', why: '', mini: '', icon: 'Star', domain: 'perso', freq: { kind: 'jours', days: [0, 1, 2, 3, 4, 5, 6] } }
 const SOFT = { type: 'spring', duration: .4, bounce: 0 } as const
+const LAST = [6, 5, 4, 3, 2, 1, 0] // les sept derniers jours
 const SORTS: { id: Sort; name: string }[] = [{ id: 'ordre', name: 'Mon ordre' }, { id: 'serie', name: 'Série' }, { id: 'domaine', name: 'Domaine' }]
 const SORT_KEY = 'resolutions-2027:tri'
 const savedSort = (): Sort => { try { return SORTS.find(s => s.id === localStorage.getItem(SORT_KEY))?.id ?? 'ordre' } catch { return 'ordre' } }
 
-interface MineProps { r: Resolution; manual: boolean; back: boolean; open: boolean; facts: string; jokers: number; toggle: () => void; edit: () => void; remove: () => void; onGrab: () => void; onDrop: () => void }
-function Mine({ r, manual, back, open, facts, jokers, toggle, edit, remove, onGrab, onDrop }: MineProps) {
+interface MineProps { r: Resolution; manual: boolean; back: boolean; open: boolean; facts: string; jokers: number; last: (Mark | undefined)[]; toggle: () => void; edit: () => void; remove: () => void; onGrab: () => void; onDrop: () => void }
+function Mine({ r, manual, back, open, facts, jokers, last, toggle, edit, remove, onGrab, onDrop }: MineProps) {
   const drag = useDragControls()
   return (
     <Reorder.Item value={r.id} layout="position" dragListener={false} dragControls={drag} onDragStart={onGrab} onDragEnd={onDrop} {...(!manual && { tabIndex: undefined })}
       className={back ? 'back' : ''} initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .92 }} whileDrag={{ scale: 1.03 }} transition={SOFT}>
-      <Card>
+      <Card tint={(DOMAINS[r.domain] ?? DOMAINS.perso).color}>
         <div className="mine-row">
           {manual && <span className="grip" aria-hidden="true" onPointerDown={e => { e.preventDefault(); drag.start(e) }}><GripVertical /></span>}
           <button className="expand" aria-expanded={open} onClick={toggle}>
-            <Badge icon={r.icon} domain={r.domain} /><span><h2>{r.name}</h2><p>{facts}</p></span><i><Morph shape={open ? 'haut' : 'bas'} /></i>
+            <Badge icon={r.icon} domain={r.domain} /><span><h2>{r.name}</h2><p>{facts}</p><span className="last" aria-hidden="true">{last.map((m, i) => <i key={i} className={m ?? ''} />)}</span></span><i><Morph shape={open ? 'haut' : 'bas'} /></i>
           </button>
         </div>
         <AnimatePresence initial={false}>{open && <motion.div className="fold" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={SOFT}>
@@ -97,7 +98,7 @@ export function Resolutions({ now, look, still, view, setView }: PageProps) {
           <Reorder.Group as="ul" className="mine" values={ids} onReorder={move} aria-describedby={manual ? 'aide-tri' : undefined}>
             <AnimatePresence initial={false} mode="popLayout">{ids.map(id => { const r = data.resolutions[id]; return (
               <Mine key={id} r={r} manual={manual} back={back === id} open={open === id} toggle={() => setOpen(open === id ? null : id)} onGrab={() => { held.current = true }} onDrop={() => { held.current = false; drop() }}
-                facts={[rhythm(r.freq), streakText(r, streakOf(data, r, now))].filter(Boolean).join(', ')} jokers={jokersLeft(data, r, now)} edit={() => edit(r)} remove={() => remove(r)} />) })}</AnimatePresence>
+                facts={[rhythm(r.freq), streakText(r, streakOf(data, r, now))].filter(Boolean).join(', ')} jokers={jokersLeft(data, r, now)} last={LAST.map(n => mark(data, addDays(now, -n), id))} edit={() => edit(r)} remove={() => remove(r)} />) })}</AnimatePresence>
           </Reorder.Group>
           {manual && <p id="aide-tri" className="sr">Au clavier : Espace pour saisir une résolution, les flèches pour la déplacer, Espace pour la poser.</p>}
           <button className="btn soft add" onClick={() => setView('catalogue')}><Plus />Ajouter une résolution</button></>)}

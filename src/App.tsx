@@ -7,10 +7,11 @@ import { Review } from './pages/Review'
 import { Today } from './pages/Today'
 import type { ResolutionsView } from './pages/types'
 import { Backdrop } from './scene/Scene'
-import { useCalm, useNow, useSettings } from './theme'
+import { useBarColor, useCalm, useMobile, useNow, useSettings } from './theme'
 import { CAN_SYNC, useSync } from './sync'
 import { Install, Notices } from './ui/Install'
 import { useMagnets } from './ui/magnet'
+import { MotionOffer } from './ui/MotionOffer'
 import { Morph } from './ui/Morph'
 import { Account } from './ui/Account'
 import { CAN_INSTALL, useInstall } from './install'
@@ -35,16 +36,17 @@ const slide = {
 }
 
 export function App() {
-  const now = useNow(), calm = useCalm()
+  const now = useNow(), mobile = useMobile()
   const { settings, look, update } = useSettings(now)
+  const { calm: still, asked } = useCalm(settings.motion)
   const [[tab, dir], setNav] = useState<[Tab, number]>(() => [fromHash(), 0])
   const [sheet, setSheet] = useState(false), [menu, setMenu] = useState(false), [account, setAccount] = useState(false), [setup, setSetup] = useState(false)
   const { installed } = useInstall()
   const sync = useSync()
   const [view, setView] = useState<ResolutionsView>('miennes')
   const fab = useRef<HTMLDivElement>(null)
-  const still = calm || !settings.effects
-  useMagnets(calm)
+  useMagnets(still)
+  useBarColor(mobile && (tab === 'aujourdhui' || tab === 'jardin') ? '--sky-1' : '--bg', look)
 
   useEffect(() => {
     const f = () => setNav(([old]) => { const t = fromHash(); return t === old ? [old, 0] : [t, Math.sign(index(t) - index(old))] })
@@ -70,7 +72,7 @@ export function App() {
     ...(CAN_INSTALL && !installed ? [{ name: 'Installer l’app', Icon: Download, run: () => { setMenu(false); setSetup(true) } }] : [])]
 
   return (
-    <MotionConfig reducedMotion="user"><Toasts>
+    <MotionConfig reducedMotion={still ? 'always' : 'never'}><Toasts>
       <Backdrop look={look} still={still} />
       <div className="app">
         <nav aria-label="Navigation principale">
@@ -98,12 +100,13 @@ export function App() {
         </nav>
         <main>
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-            <motion.div key={tab} className="page" custom={dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ type: 'spring', duration: .4, bounce: 0 }}>
+            <motion.div key={tab} className={`page page-${tab}`} custom={dir} variants={slide} initial="enter" animate="center" exit="exit" transition={{ type: 'spring', duration: .4, bounce: 0 }}>
               <Page now={now} look={look} still={still} openLook={openLook} view={view} setView={setView} showCatalogue={showCatalogue} />
             </motion.div>
           </AnimatePresence>
         </main>
       </div>
+      <MotionOffer asked={asked} accept={() => update({ motion: 'oui' })} />
       {CAN_INSTALL && <><Install open={setup} onClose={() => setSetup(false)} /><Notices /></>}
       {CAN_SYNC && <Account open={account} onClose={() => setAccount(false)} />}
       <Appearance open={sheet} onClose={() => setSheet(false)} settings={settings} update={update} now={now} />

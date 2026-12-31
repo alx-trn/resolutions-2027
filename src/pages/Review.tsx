@@ -1,10 +1,11 @@
 import { Check, Ticket } from 'lucide-react'
-import { useState, type PointerEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { YEAR, daysBetween, keyOf } from '../dates'
 import { listed, mark, planOf, progressOf, rateOf, totalsOf } from '../logic'
 import { MOODS } from '../moods'
 import { setMark, useData } from '../store'
 import { cap, fmt } from '../text'
+import { useMobile } from '../theme'
 import { Badge } from '../ui/Badge'
 import { Card } from '../ui/Card'
 import { Counter } from '../ui/Counter'
@@ -15,6 +16,7 @@ import type { PageProps } from './types'
 
 type View = 'actions' | 'humeur'
 const LONG = fmt({ weekday: 'long', day: 'numeric', month: 'long' })
+const MONTH = fmt({ month: 'long' })
 const step = (ratio: number) => ratio >= 1 ? 4 : ratio > .66 ? 3 : ratio > .33 ? 2 : ratio > 0 ? 1 : 0
 
 export function Review({ now }: PageProps) {
@@ -24,6 +26,11 @@ export function Review({ now }: PageProps) {
   const plan = planOf(data, picked), actions = [...plan.planned, ...plan.free]
   const rates = mine.map(r => ({ r, ...rateOf(data, r, now) })).sort((a, b) => b.ratio - a.ratio)
   const before = daysBetween(now, new Date(YEAR, 0, 1)) > 0
+
+  // Sur téléphone, les mois défilent un par un et s'ouvrent sur le mois en cours.
+  const mobile = useMobile(), months = useRef<HTMLDivElement>(null), [month, setMonth] = useState(now.getFullYear() === YEAR ? now.getMonth() : 0)
+  const goTo = (m: number, smooth: boolean) => { const el = months.current; if (el) el.scrollTo({ left: m * (el.scrollWidth / 12), behavior: smooth && !('calme' in document.documentElement.dataset) ? 'smooth' : 'instant' }) }
+  useLayoutEffect(() => { if (mobile) goTo(month, false) }, [mobile])
 
   const describe = (d: Date) => {
     const p = progressOf(data, d), mood = MOODS.find(m => m.id === data.days[keyOf(d)]?.mood)
@@ -46,15 +53,16 @@ export function Review({ now }: PageProps) {
         ? MOODS.map(m => <span key={m.id}><i style={{ background: m.color }} />{m.name}</span>)
         : <><span>Rien</span>{[0, 1, 2, 3, 4].map(s => <i key={s} className={`s${s}`} />)}<span>Journée complète</span></>}</div>
 
-      <div className="months" onPointerOver={hover} onPointerLeave={() => setTip(null)}>{Array.from({ length: 12 }, (_, m) => {
+      <div className="month-nav" role="group" aria-label="Aller au mois">{Array.from({ length: 12 }, (_, m) => <button key={m} aria-label={MONTH.format(new Date(YEAR, m, 1))} aria-current={m === month ? 'true' : undefined} onClick={() => goTo(m, true)}>{MONTH.format(new Date(YEAR, m, 1))[0].toUpperCase()}</button>)}</div>
+      <div className="months" ref={months} onScroll={e => { const t = e.currentTarget; if (mobile) setMonth(Math.max(0, Math.min(11, Math.round(t.scrollLeft / (t.scrollWidth / 12))))) }} onPointerOver={hover} onPointerLeave={() => setTip(null)}>{Array.from({ length: 12 }, (_, m) => {
         const n = new Date(YEAR, m + 1, 0).getDate(), first = (new Date(YEAR, m, 1).getDay() + 6) % 7
         return (
-          <Card key={m}><h2>{cap(fmt({ month: 'long' }).format(new Date(YEAR, m, 1)))}</h2>
+          <Card key={m}><h2>{cap(MONTH.format(new Date(YEAR, m, 1)))}</h2>
             <div className="days">{Array.from({ length: n }, (_, i) => {
               const d = new Date(YEAR, m, i + 1), diff = daysBetween(now, d), at = i ? undefined : { gridColumnStart: first + 1 }
-              if (diff > 0) return <i key={i} style={at} />
+              if (diff > 0) return <i key={i} style={at}><span>{i + 1}</span></i>
               const mood = view === 'humeur' && MOODS.find(x => x.id === data.days[keyOf(d)]?.mood)
-              return <button key={i} aria-label={describe(d)} className={`${view === 'actions' ? `s${step(progressOf(data, d).ratio)}` : ''}${diff === 0 ? ' now' : ''}`} style={{ ...at, ...(mood && { background: mood.color }) }} onClick={() => { setTip(null); setPicked(d); setOpen(true) }} />
+              return <button key={i} aria-label={describe(d)} className={`${view === 'actions' ? `s${step(progressOf(data, d).ratio)}` : ''}${diff === 0 ? ' now' : ''}`} style={{ ...at, ...(mood && { background: mood.color, color: mood.id === 1 || mood.id === 5 ? '#fff' : '#14202b' }) }} onClick={() => { setTip(null); setPicked(d); setOpen(true) }}><span>{i + 1}</span></button>
             })}</div>
           </Card>)
       })}</div>

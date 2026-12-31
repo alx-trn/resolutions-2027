@@ -1,11 +1,12 @@
 import { Check } from 'lucide-react'
-import { SEASON_NAMES, THEMES, type SeasonChoice, type Settings } from '../theme'
+import { SEASON_NAMES, THEMES, type MotionChoice, type SeasonChoice, type Settings } from '../theme'
 import { seasonOf, type Season } from '../dates'
 import { Scene } from '../scene/Scene'
 import { Segmented } from './Segmented'
 import { Sheet } from './Sheet'
 
 const SEASONS: { id: SeasonChoice; name: string }[] = [{ id: 'auto', name: 'Auto' }, ...(Object.keys(SEASON_NAMES) as Season[]).map(id => ({ id, name: SEASON_NAMES[id] }))]
+const MOTIONS: { id: MotionChoice; name: string }[] = [{ id: 'auto', name: 'Auto' }, { id: 'oui', name: 'Toujours' }, { id: 'non', name: 'Jamais' }]
 
 export function Appearance({ open, onClose, settings, update, now }: { open: boolean; onClose: () => void; settings: Settings; update: (p: Partial<Settings>) => void; now: Date }) {
   const season = settings.season === 'auto' ? seasonOf(now) : settings.season
@@ -24,8 +25,7 @@ export function Appearance({ open, onClose, settings, update, now }: { open: boo
         })}
       </div>
       {settings.theme === 'saisons' && <div className="field"><p>Saison affichée</p><Segmented label="Saison affichée" options={SEASONS} value={settings.season} onChange={season => update({ season })} /></div>}
-      <label className="switch"><span><strong>Effets animés</strong><small>Neige, feuilles, pétales et lumière en mouvement</small></span>
-        <input type="checkbox" role="switch" checked={settings.effects} onChange={e => update({ effects: e.target.checked })} /><i /></label>
+      <div className="field"><p>Animations</p><Segmented label="Animations" options={MOTIONS} value={settings.motion} onChange={motion => update({ motion })} /><small>« Auto » suit le réglage de ton appareil.</small></div>
     </Sheet>
   )
 }

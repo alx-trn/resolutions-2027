@@ -25,7 +25,7 @@ const run = async (name, w, h, theme, count = 8) => {
   await p.goto(url + '#jardin'); await shot('jardin', true)
   assert.equal(await p.locator('.plot li').count(), count); assert.equal(await p.locator('.thirst').count(), 2)
   await p.click('.plot button >> nth=0'); await shot('plante'); await p.keyboard.press('Escape'); await p.waitForTimeout(450)
-  await p.click('.tabs >> text=Bilan'); await shot('bilan', true)
+  await p.click('.tabs a:has-text(\"Bilan\")'); await shot('bilan', true)
   await p.click('text=Humeur >> nth=0'); await shot('humeur')
   await p.click('.days button >> nth=130'); await p.waitForTimeout(450)
   assert.equal(await p.inputValue('dialog[open] textarea'), 'Une belle journée au soleil.')
@@ -34,9 +34,9 @@ const run = async (name, w, h, theme, count = 8) => {
   assert.equal((await saved()).note, 'Note modifiée')
   await p.waitForTimeout(450); await p.click('.days button >> nth=130'); await p.waitForTimeout(400); await p.click('.recap button >> nth=7'); assert.equal((await saved()).marks.r7, 'fait'); assert.equal((await saved()).note, 'Note modifiée')
   await p.keyboard.press('Escape'); await p.waitForTimeout(450)
-  await p.click('.tabs >> text=Aujourd’hui'); await p.waitForTimeout(500); await p.click('.moods button >> nth=3'); await p.fill('.note textarea', 'Vite écrit'); await p.click('.tabs >> text=Jardin'); await p.waitForTimeout(600)
+  await p.click('.tabs a:has-text(\"Aujourd’hui\")'); await p.waitForTimeout(500); await p.click('.moods button >> nth=3'); await p.fill('.note textarea', 'Vite écrit'); await p.click('.tabs a:has-text(\"Jardin\")'); await p.waitForTimeout(600)
   assert.deepEqual(await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('resolutions-2027:donnees')).days['2027-05-12']; return [d.mood, d.note] }), [4, 'Vite écrit'])
-  await p.click('.tabs >> text=Aujourd’hui'); await shot('jourj', true)
+  await p.click('.tabs a:has-text(\"Aujourd’hui\")'); await shot('jourj', true)
   assert.deepEqual(errors, []); await c.close(); return `${name} : ok`
 }
 const done = await Promise.allSettled([run('mobile', 390, 844, { theme: 'saisons' }), run('petit', 340, 700, { theme: 'foret' }), run('tablette', 820, 1100, { theme: 'saisons', season: 'automne' }), run('pc', 1360, 860, { theme: 'saisons', season: 'ete' })])
