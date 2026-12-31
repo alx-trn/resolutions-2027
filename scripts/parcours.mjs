@@ -1,4 +1,5 @@
 // Parcours complet : node scripts/parcours.mjs <url> <dossier>
+// Servir l'app en http : avec file://, Chrome peut perdre localStorage au rechargement.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 const [url, out] = process.argv.slice(2)
