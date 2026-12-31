@@ -11,7 +11,6 @@ import { Badge } from '../ui/Badge'
 import { Diary } from '../ui/Diary'
 import { Card } from '../ui/Card'
 import { Counter } from '../ui/Counter'
-import { Magnet } from '../ui/Magnet'
 import { Morph } from '../ui/Morph'
 import { Slide } from '../ui/Slide'
 import { useToast } from '../ui/Toast'
@@ -113,7 +112,7 @@ export function Today({ now, look, still, showCatalogue, openLook }: PageProps) 
           <p>{greeting(now)}, on est {fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(now)}</p>
           <h1>{title}</h1>
           {started ? <p>{y.phase === 'avant' ? 'Tu peux déjà t’échauffer aujourd’hui.' : y.phase === 'pendant' ? `Encore ${plural(y.left, 'jour')} pour avancer.` : 'Relis ton année dans le bilan.'}</p>
-            : <Magnet><button className="btn" onClick={showCatalogue}>Choisir mes résolutions<ArrowRight /></button></Magnet>}
+            : <button className="btn" onClick={showCatalogue}>Choisir mes résolutions<ArrowRight /></button>}
         </div>
       </section>
       <div className={`grid${started ? ' started' : ''}`}>

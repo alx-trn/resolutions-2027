@@ -50,10 +50,13 @@ const run = async (name, w, h, theme) => {
     await p.mouse.move(hx, hy); await p.mouse.down(); await p.mouse.move(hx, hy + 260, { steps: 8 }); await p.mouse.up(); await wait(700)
   } else await p.keyboard.press('Escape')
   await wait(400); assert.equal(await p.locator('.sheet[open]').count(), 0)
-  // Bouton aimanté, menu ouvert puis refermé en plein mouvement
-  const plus = p.locator('.plus'), [px, py] = await center(plus)
-  await p.mouse.move(px + 50, py - 20); await wait(500); assert.ok((await center(plus))[0] > px + 4, 'aimant')
-  await p.mouse.move(px + 300 > w ? 20 : px + 300, 60); await wait(600); assert.ok(Math.abs((await center(plus))[0] - px) < 1)
+  // Boutons aimantés, puis menu ouvert et refermé en plein mouvement
+  const plus = p.locator('.plus')
+  if (w > 1100) {
+    const pulled = async (sel, dx, min) => { const l = p.locator(sel).first(), [bx, by] = await center(l); await p.mouse.move(bx + dx, by); await wait(550); const at = (await center(l))[0]; assert.ok(at > bx + min, `aimant ${sel}`); await p.mouse.move(w - 3, h - 3); await wait(550); assert.ok(Math.abs((await center(l))[0] - bx) < 1, `retour ${sel}`) }
+    await pulled('.plus', 45, 5); await pulled('.idea:not(:disabled)', 60, 2); await pulled('.segmented label:has-text("En cours")', 15, 2); await pulled('.chips label:has-text("Dormir")', 15, 2)
+    await p.click('.segmented >> text=En cours'); await wait(500); await pulled('.btn.add', 60, 5); await p.click('.expand:has-text("Lire")'); await wait(500); await pulled('.btn:has-text("Modifier")', 40, 5)
+  }
   await plus.click(); await wait(60); await plus.click(); await wait(60); await plus.click(); await wait(600); assert.equal(await p.locator('#actions li button').count(), 3 - (await p.locator('#actions').getByText('compte').count() ? 0 : 1)); await shot('menu'); await p.keyboard.press('Escape')
   await p.click('.tabs >> text=Aujourd’hui'); await wait(500); await p.click('.week li:nth-child(1) button'); await wait(600); assert.equal(await p.locator('.actions h2').count(), 1); await shot('lundi')
   assert.deepEqual(errors, []); await c.close(); return `${name} : ok`
